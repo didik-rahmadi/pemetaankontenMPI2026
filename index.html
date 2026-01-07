@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Struktur Kategori Materi</title>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary: #00509e;
+        --secondary: #f4f4f4;
+        --danger: #dc3545;
+        --danger-hover: #c82333;
+        --border: #ddd;
+      }
+
+      body {
+        font-family: 'Roboto', sans-serif;
+        margin: 0; padding: 0; background-color: #fff; color: #333;
+      }
+
+      /* --- Header --- */
+      header {
+        text-align: center; padding: 20px 10px; background: #fff;
+        border-bottom: 5px solid var(--primary);
+      }
+      .logo-group {
+        display: flex; justify-content: center; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 20px;
+      }
+      .logo-group img { height: 60px; width: auto; object-fit: contain; }
+      .sub-header-line { font-size: 1.1rem; margin: 5px 0; font-weight: 500; color: #555; }
+      h1 {
+        font-size: 2rem; margin-top: 25px; color: var(--primary);
+        text-transform: uppercase; letter-spacing: 1px;
+      }
+
+      /* --- Container --- */
+      .container { max-width: 1200px; margin: 30px auto; padding: 0 20px 50px 20px; }
+
+      /* --- Filter Box --- */
+      .filter-box {
+        background-color: var(--secondary); padding: 20px; border-radius: 8px;
+        border: 1px solid var(--border); display: flex; gap: 15px; flex-wrap: wrap;
+        align-items: flex-end; margin-bottom: 25px;
+      }
+      .filter-group { flex: 1; min-width: 200px; }
+      .filter-group label {
+        display: block; font-size: 0.9rem; font-weight: bold; color: var(--primary); margin-bottom: 8px;
+      }
+      select {
+        width: 100%; padding: 10px; border: 1px solid #ccc;
+        border-radius: 4px; font-size: 1rem; background-color: white;
+      }
+      .btn-reset {
+        padding: 10px 25px; background-color: var(--danger); color: white;
+        border: none; border-radius: 4px; font-weight: bold; cursor: pointer;
+        height: 42px; display: flex; align-items: center; justify-content: center;
+      }
+      .btn-reset:hover { background-color: var(--danger-hover); }
+
+      /* --- Table Styling (FIXED WIDTH) --- */
+      .table-wrapper { 
+        overflow-x: auto; /* Scroll samping jika layar kecil */
+        border-radius: 8px; 
+        border: 1px solid var(--border); 
+        box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+      }
+
+      table { 
+        width: 100%; 
+        border-collapse: collapse; 
+        min-width: 900px; /* Lebar minimum agar kolom tidak gepeng */
+        table-layout: fixed; /* KUNCI: Kolom tidak berubah lebar */
+      }
+
+      /* Pengaturan Lebar Kolom Spesifik */
+      /* Kolom 1: Fase */
+      th:nth-child(1), td:nth-child(1) { width: 10%; }
+      /* Kolom 2: Mapel */
+      th:nth-child(2), td:nth-child(2) { width: 20%; }
+      /* Kolom 3: Unit */
+      th:nth-child(3), td:nth-child(3) { width: 25%; }
+      /* Kolom 4: Konten */
+      th:nth-child(4), td:nth-child(4) { width: 45%; }
+
+      th {
+        background-color: var(--primary); color: white; padding: 15px;
+        text-align: center; font-weight: 600;
+        white-space: normal; /* Header boleh turun baris jika kepanjangan */
+        vertical-align: middle;
+      }
+      
+      td {
+        padding: 12px 15px; border-bottom: 1px solid var(--border);
+        text-align: left; vertical-align: top;
+        word-wrap: break-word; /* Text turun baris jika kepanjangan */
+      }
+
+      tr:nth-child(even) { background-color: #f8f9fa; }
+      tr:hover { background-color: #e2e6ea; }
+
+      #loading-msg { text-align: center; padding: 40px; color: #666; font-size: 1.2rem; }
+      .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <header>
+      <div class="logo-group">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/9c/Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg/1200px-Logo_of_Ministry_of_Education_and_Culture_of_Republic_of_Indonesia.svg.png" alt="Logo Kemdikbud">
+        <img src="https://trigger.id/wp-content/uploads/2025/05/pendidikan-1024x452.png" alt="Logo Pendidikan">
+        <img src="https://kemendikdasmen.go.id/kem_base/static/src/img/ramah.png" alt="Logo Ramah Anak">
+        <img src="https://cdn-sdotid.adg.id/images/70b5e75c-f103-4e51-9b76-432a91d07494_980x382.png" alt="Logo Lainnya">
+      </div>
+      <h2 class="sub-header-line">Direktorat Sekolah Dasar</h2>
+      <h2 class="sub-header-line">Direktorat Jenderal Pendidikan Anak Usia Dini, Pendidikan Dasar, dan Pendidikan Menengah</h2>
+      <h2 class="sub-header-line">Kementerian Pendidikan Dasar dan Menengah</h2> 
+      <h1>Struktur Kategori Materi</h1>
+    </header>
+
+    <div class="container">
+      <div class="filter-box">
+        <div class="filter-group">
+          <label>Fase (Kolom B)</label>
+          <select id="selFase" onchange="handleFaseChange()"><option value="">Semua Fase</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Mata Pelajaran (Kolom D)</label>
+          <select id="selMapel" onchange="handleMapelChange()"><option value="">Semua Mata Pelajaran</option></select>
+        </div>
+        <div class="filter-group">
+          <label>Unit (Kolom E)</label>
+          <select id="selUnit" onchange="renderFilteredTable()"><option value="">Semua Unit</option></select>
+        </div>
+        <button class="btn-reset" onclick="resetAll()">&#x21bb; Reset Filter</button>
+      </div>
+
+      <div id="loading-msg">Mengambil data dari Spreadsheet...</div>
+      
+      <div id="table-container" class="table-wrapper hidden">
+        <table>
+          <thead><tr id="thead-row"></tr></thead>
+          <tbody id="tbody-row"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <script>
+      // ==========================================
+      // PASTE URL DEPLOYMENT APPS SCRIPT DI SINI
+      // ==========================================
+      const GAS_API_URL = "https://script.google.com/macros/s/AKfycbw651SsZBMl6hmnGAftp6Jpptr0z1BgqXvzwxWwYx9evYA5_cxNFBjgd8v0FaSZoud-/exec"; // Ganti dengan URL Anda sendiri
+      
+      let masterData = [];
+
+      window.onload = function() {
+        fetch(GAS_API_URL)
+          .then(response => response.json())
+          .then(res => {
+             if(res.status === 'error') {
+               showError(res.message);
+             } else {
+               onDataLoaded(res);
+             }
+          })
+          .catch(error => showError(error));
+      };
+
+      function onDataLoaded(res) {
+        masterData = res.data;
+        
+        const headRow = document.getElementById('thead-row');
+        res.headers.forEach(h => {
+          let th = document.createElement('th');
+          th.textContent = h;
+          headRow.appendChild(th);
+        });
+
+        populateDropdown('selFase', getUniqueValues('fase', masterData));
+        populateDropdown('selMapel', getUniqueValues('mapel', masterData));
+        populateDropdown('selUnit', getUniqueValues('unit', masterData));
+
+        renderTable(masterData);
+
+        document.getElementById('loading-msg').style.display = 'none';
+        document.getElementById('table-container').classList.remove('hidden');
+      }
+
+      // --- LOGIKA CASCADING DROPDOWN ---
+
+      function handleFaseChange() {
+        const selectedFase = document.getElementById('selFase').value;
+        document.getElementById('selMapel').value = "";
+        document.getElementById('selUnit').value = "";
+
+        const filteredByFase = selectedFase 
+             ? masterData.filter(d => d.fase === selectedFase) 
+             : masterData;
+
+        updateDropdownOptions('selMapel', getUniqueValues('mapel', filteredByFase));
+        updateDropdownOptions('selUnit', getUniqueValues('unit', filteredByFase));
+        renderFilteredTable();
+      }
+
+      function handleMapelChange() {
+        const selectedFase = document.getElementById('selFase').value;
+        const selectedMapel = document.getElementById('selMapel').value;
+        document.getElementById('selUnit').value = "";
+
+        const validData = masterData.filter(item => {
+           return (selectedFase === "" || item.fase === selectedFase) &&
+                  (selectedMapel === "" || item.mapel === selectedMapel);
+        });
+
+        updateDropdownOptions('selUnit', getUniqueValues('unit', validData));
+        renderFilteredTable();
+      }
+
+      function renderFilteredTable() {
+        const fFase = document.getElementById('selFase').value;
+        const fMapel = document.getElementById('selMapel').value;
+        const fUnit = document.getElementById('selUnit').value;
+
+        const filtered = masterData.filter(item => {
+          return (fFase === "" || item.fase === fFase) &&
+                 (fMapel === "" || item.mapel === fMapel) &&
+                 (fUnit === "" || item.unit === fUnit);
+        });
+        
+        renderTable(filtered);
+      }
+
+      // --- HELPER FUNCTIONS ---
+
+      function getUniqueValues(key, data) {
+        return [...new Set(data.map(item => item[key]))].sort().filter(val => val && val.trim() !== "");
+      }
+
+      function populateDropdown(elId, values) {
+        const select = document.getElementById(elId);
+        values.forEach(val => {
+          let opt = document.createElement('option');
+          opt.value = val; opt.textContent = val;
+          select.appendChild(opt);
+        });
+      }
+
+      function updateDropdownOptions(elId, values) {
+        const select = document.getElementById(elId);
+        select.innerHTML = select.options[0].outerHTML;
+        values.forEach(val => {
+          let opt = document.createElement('option');
+          opt.value = val; opt.textContent = val;
+          select.appendChild(opt);
+        });
+      }
+
+      function resetAll() {
+        document.getElementById('selFase').value = "";
+        document.getElementById('selMapel').value = "";
+        document.getElementById('selUnit').value = "";
+        
+        populateDropdown('selFase', getUniqueValues('fase', masterData));
+        updateDropdownOptions('selMapel', getUniqueValues('mapel', masterData));
+        updateDropdownOptions('selUnit', getUniqueValues('unit', masterData));
+        
+        renderTable(masterData);
+      }
+
+      function renderTable(data) {
+        const tbody = document.getElementById('tbody-row');
+        tbody.innerHTML = '';
+        if(data.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding:20px;">Data tidak ditemukan.</td></tr>';
+          return;
+        }
+        data.forEach(row => {
+          let tr = document.createElement('tr');
+          tr.innerHTML = `<td>${row.fase}</td><td>${row.mapel}</td><td>${row.unit}</td><td>${row.konten}</td>`;
+          tbody.appendChild(tr);
+        });
+      }
+
+      function showError(msg) {
+        document.getElementById('loading-msg').innerHTML = `<span style="color:red; font-weight:bold;">Error: ${msg}</span>`;
+      }
+    </script>
+</body>
+</html>
